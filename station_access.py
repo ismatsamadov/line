@@ -6,9 +6,10 @@
 Use the same split Kontur grid and pedestrian graph as the citywide walking
 check. Station coordinates define 1 km study circles, not district boundaries.
 Nearby circles can overlap; their populations must not be added together.
-Run python3 station_access.py to rebuild output/station_access.csv.
+Run python3 station_access.py to rebuild output/station_access.csv (or --out).
 """
 
+import argparse
 import csv
 from pathlib import Path
 
@@ -24,6 +25,10 @@ STOP_M = 400
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=str(ROOT / "output"))
+    out = Path(ap.parse_args().out)
+    out.mkdir(parents=True, exist_ok=True)
     inputs = load_inputs(ROOT, ROOT / "busnet.toml", split=True)
     stops = [inputs.network.stops[s] for s in inputs.network.served_stop_ids()]
     index = StopIndex(stops)
@@ -54,7 +59,7 @@ def main():
                          population=total, near_by_line=by_line, near_by_walk=by_walk,
                          near_by_line_only=missed, share_by_line=by_line / total if total else None,
                          share_by_walk=by_walk / total if total else None))
-    write_csv(ROOT / "output/station_access.csv", rows)
+    write_csv(out / "station_access.csv", rows)
 
 
 if __name__ == "__main__":

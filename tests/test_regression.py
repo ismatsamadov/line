@@ -108,6 +108,7 @@ class CommittedResults(unittest.TestCase):
     def test_measure_regenerates_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             regenerate("measure.py", tmp, "--scenario", "stop-balancing", "--min-gap", "250")
+            regenerate("station_access.py", tmp)             # the one table beside them that another script writes
             self.assertEqual(differences(ROOT / "output", Path(tmp)), [])
 
     def test_city_measure_regenerates_output(self):

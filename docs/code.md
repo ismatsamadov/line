@@ -339,7 +339,7 @@ On one Python version a rebuild gives the same files byte for byte.
    without count as possible with the limit just above their time and not with it just
    below, in `metrics.evaluate_od`, the redesign's scoring and the calibration's paths.
    `tests/test_regression.py` regenerates
-   `output/` with `measure.py` into a temporary folder and compares every file with the
+   `output/` with `measure.py` and `station_access.py` into a temporary folder and compares every file with the
    committed one byte for byte, checks that every script writes its tables with
    `tables.write_csv`, and runs Riga's stop balancing twice into one folder, the second
    time removing nothing, to check that no table of the first run is left behind.
