@@ -512,15 +512,18 @@ count of the timetable's buses only those of routes it caps, never more.
 
 ## animations/ — the animations in the README
 
-`animations/build.py` writes five looping GIFs at 960 × 566 pixels for the README.
-Four show the same area as the manuscript figures, with population hexagons behind the
-network. The bicycle animation zooms in on central Baku. [How the animations are drawn](code.md#the-animations)
+`animations/build.py` writes four looping GIFs and one still PNG at 960 × 566 pixels for
+the README. The four GIFs show the same area as the manuscript figures, with population
+hexagons behind the network. The bicycle map zooms in on central Baku. Four more stills
+come from the published tables: `fuel-value.png` and `walking-access.png`
+(`animations/impact_charts.py`), and `departure-clock.png` and `ganjlik-walk.png`
+(`animations/service_decisions.py`). [How the animations are drawn](code.md#the-animations)
 
 | File | Frames | What it shows |
 |---|---|---|
 | `buses.gif` | 80, one modelled hour in 7.2 s | Every bus of today's network on the road at the moment, as the GTFS feed runs them: each route at its estimated headway all day, at the zone's speed with `stop_loss_s` at each stop. Blue when the headway comes from counted boardings (55 routes) or a published headway (H1), orange when it is assumed from the type of service (145). The number on the road averages about 1,670 |
 | `riders.gif` | 273, one per day from 1 January to 30 September 2026, 60 ms each | The 57 counted BakuBus routes that AYNA's map carries, as wide as their boardings that day (1 px per 4,000, in whole pixels), and the 27 metro stations, as circles as large as their entries (1 px² per 230). The chart: daily boardings on all 65 counted routes and entries at all 27 stations, with 15 August, when the metro works began, marked. Counts only, nothing modelled |
 | `redesign.gif` | 56: today, two per change, the result | The 27 changes of `output/redesign/changes.csv` in their order: first what each touches, in colour, then the network after it; the average door-to-door time on the search's sample (from 79.66 to 78.31 minutes, a trip impossible within two hours counted at 120); and at the end the routes, stops and average trip before and after from `summary.json` |
-| `bicycle.gif` | 5, held 1.6, 2.2, 2.6, 2.6 and 4 s | Today's bus routes; the 44 lanes (44.2 km) AYNA drew in January 2025; the 60 lanes (57.1 km on 54 streets) of its file of 24 September 2026, the 13.2 km that run more than 30 m from every January 2025 lane in light green; the 170 of the 3,456 served stops within 100 m of a lane; and the 185 MPV parking points, 106 of them within 100 m of a bus stop. The same measures as `output/bicycle/`; the 649 MPS points are left out, since the file does not say what they are |
+| `bicycle.png` | 1, a still | Today's bus routes; the 60 lanes (57.1 km on 54 streets) of AYNA's file of 24 September 2026, the 13.2 km that run more than 30 m from every lane it drew in January 2025 (44 lanes, 44.2 km) in light green; the 170 of the 3,456 served stops within 100 m of a lane; and the 185 MPV parking points, 106 of them within 100 m of a bus stop. The same measures as `output/bicycle/`; the 649 MPS points are left out, since the file does not say what they are |
 | `travel-time.gif` | 121, one per minute from 0 to 120, the last held for 3 s | The stops reached by bus from Q.Qarayev pr. 102, the stop with the most routes (27). The model chooses the least-cost journey and subtracts the transfer penalties to give elapsed minutes. Colours show 15-minute intervals up to an hour, then all later arrivals. Grey stops are beyond two hours or unreachable |
 

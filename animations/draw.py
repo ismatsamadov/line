@@ -11,7 +11,10 @@ in one colour, so a line never darkens where its own pieces overlap, but two lin
 Gif collects frames and writes them as an animated GIF: one palette of at most 255 colours
 for the whole animation (median cut over the colours used, with the colours that must stay
 exact pinned), and each frame stored as the rectangle of pixels that changed since the one
-before, the unchanged ones transparent, so a still background costs almost nothing."""
+before, the unchanged ones transparent, so a still background costs almost nothing.
+
+Canvas.write_png saves a still picture as a PNG: 8-bit RGB, every row unfiltered, the whole
+deflated by zlib, so it keeps every colour exactly."""
 
 import bisect
 import math
@@ -90,6 +93,22 @@ class Canvas:
     def pixels(self):
         """The three channels joined, R then G then B."""
         return bytes(self.r) + bytes(self.g) + bytes(self.b)
+
+    def write_png(self, path):
+        """Save the picture as a PNG; returns its size in bytes."""
+        w, h, stride = self.w, self.h, 3 * self.w
+        rgb_bytes = bytearray(3 * w * h)
+        rgb_bytes[0::3], rgb_bytes[1::3], rgb_bytes[2::3] = self.r, self.g, self.b
+        raw = b"".join(b"\0" + rgb_bytes[y * stride:(y + 1) * stride] for y in range(h))   # filter 0: none
+
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+        out = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+        with open(path, "wb") as f:
+            f.write(out)
+        return len(out)
 
 
 class Mask(dict):

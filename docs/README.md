@@ -52,7 +52,7 @@ buses in the networks their operators publish ([world.md](world.md)).
 | Know what comes next, the limitations and the open questions | [roadmap.md](roadmap.md) |
 | Turn the work into a research paper: outline, venues, format, steps for an independent researcher | [paper.md](paper.md) |
 | Read the manuscript draft and its title page | [../paper/manuscript.md](../paper/manuscript.md), [../paper/title-page.md](../paper/title-page.md) |
-| Watch the network move: a modelled hour of buses, nine months of counted riders, the redesign one change at a time, how far the buses take you, and the bicycle lanes beside them | [../README.md](../README.md), each in the section it illustrates; how they are drawn: [code.md](code.md#the-animations), what each frame shows: [outputs.md](outputs.md#animations--the-animations-in-the-readme) |
+| Watch the network move: a modelled hour of buses, nine months of counted riders, the redesign one change at a time and how far the buses take you; and see the bicycle lanes beside them | [../README.md](../README.md), each in the section it illustrates; how they are drawn: [code.md](code.md#the-animations), what each frame shows: [outputs.md](outputs.md#animations--the-animations-in-the-readme) |
 | Look up a term | [glossary.md](glossary.md) |
 
 ## Three commands
@@ -66,5 +66,5 @@ python3 robustness.py                                        # the results under
 All three read `busnet.toml` and the data committed under `data/`, need only Python 3.11
 or newer, and give byte-identical results on every run. `python3 -m unittest` runs the
 tests, `python3 bicycle.py` puts AYNA's bicycle lanes and parking points beside the
-network (about 4 s), and `python3 animations/build.py` redraws the animations in the
+network (about 4 s), and `python3 animations/build.py` redraws the maps in the
 README (about 4 minutes).
