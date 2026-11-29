@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Ismat Samadov
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-"""The animations in animations/: the GIF writer's output decodes, with an independent
-decoder, to the frames it was given; the drawing helpers agree with each other; the buses
-keep the GTFS feed's times; and the committed GIFs are valid and as long as what they show.
+"""The animations in animations/: the GIF and PNG writers' output decodes, with independent
+decoders, to the pictures they were given; the drawing helpers agree with each other; the
+buses keep the GTFS feed's times; the committed GIFs are valid and as long as what they show,
+and the committed stills are whole.
 
 Drawing the animations takes minutes and is not repeated here. animations/build.py checks
 its own words as it draws them: a character the font lacks, or a line that would run off
@@ -17,6 +18,7 @@ import statistics
 import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 from busnet.assumptions import Assumptions
@@ -106,6 +108,26 @@ def read_gif(data, pixels=True):
     return w, h, loops, frames
 
 
+def read_png(data):
+    """(width, height, pixels as r, g, b bytes row after row) of an 8-bit RGB PNG with
+    unfiltered rows, the kind draw.Canvas.write_png writes, checking every chunk's CRC."""
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    pos, chunks = 8, {}
+    while pos < len(data):
+        size, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + size]
+        assert struct.unpack(">I", data[pos + 8 + size:pos + 12 + size])[0] == zlib.crc32(kind + body), kind
+        chunks.setdefault(kind, []).append(body)
+        pos += 12 + size
+    assert list(chunks)[0] == b"IHDR" and list(chunks)[-1] == b"IEND"
+    w, h, depth, colour, _, _, interlace = struct.unpack(">IIBBBBB", chunks[b"IHDR"][0])
+    assert (depth, colour, interlace) == (8, 2, 0)
+    raw = zlib.decompress(b"".join(chunks[b"IDAT"]))
+    stride = 1 + 3 * w
+    assert len(raw) == h * stride and all(raw[y * stride] == 0 for y in range(h))
+    return w, h, b"".join(raw[y * stride + 1:(y + 1) * stride] for y in range(h))
+
+
 class Lzw(unittest.TestCase):
     def test_round_trip(self):
         rng = random.Random(3)
@@ -146,6 +168,21 @@ class GifFile(unittest.TestCase):
                 else:                                # any other comes back as its nearest palette colour
                     self.assertEqual(frame[5][i], min(palette, key=lambda p: (2 * (p[0] - want[0]) ** 2 + 4 * (p[1] - want[1]) ** 2
                                                                               + 3 * (p[2] - want[2]) ** 2)))
+
+
+class PngFile(unittest.TestCase):
+    def test_round_trip(self):
+        rng = random.Random(7)
+        c = draw.Canvas(13, 9, "#f5f2e9")
+        c.disc(6, 4, 3, "#2a78d6")
+        for _ in range(20):
+            i = rng.randrange(13 * 9)
+            c.r[i], c.g[i], c.b[i] = rng.randrange(256), rng.randrange(256), rng.randrange(256)
+        with tempfile.TemporaryDirectory() as tmp:
+            size = c.write_png(Path(tmp) / "t.png")
+            data = (Path(tmp) / "t.png").read_bytes()
+        self.assertEqual(size, len(data))
+        self.assertEqual(read_png(data), (13, 9, bytes(v for px in zip(c.r, c.g, c.b) for v in px)))   # every colour exact
 
 
 class Drawing(unittest.TestCase):
@@ -199,14 +236,21 @@ class Committed(unittest.TestCase):
                 for d in v}
         with open(ROOT / "output" / "redesign" / "changes.csv", newline="", encoding="utf-8-sig") as f:
             changes = len(list(csv.DictReader(f)))
-        expected = {"buses.gif": 80, "riders.gif": len(days), "redesign.gif": 2 * changes + 2, "travel-time.gif": 121,
-                    "bicycle.gif": 5}
+        expected = {"buses.gif": 80, "riders.gif": len(days), "redesign.gif": 2 * changes + 2, "travel-time.gif": 121}
         m = build.Map()
         for name, frames in expected.items():
             data = (ROOT / "animations" / name).read_bytes()
             self.assertLess(len(data), 5e6, name)            # light enough for the README
             w, h, loops, parts = read_gif(data, pixels=False)
             self.assertEqual((w, h, loops, len(parts)), (m.w, m.h, 0, frames), name)
+
+    def test_stills_are_whole(self):
+        m = build.Map()
+        for name, size in {"bicycle.png": (m.w, m.h), "departure-clock.png": (900, 425), "fuel-value.png": (900, 410),
+                           "ganjlik-walk.png": (900, 555), "walking-access.png": (900, 540)}.items():
+            data = (ROOT / "animations" / name).read_bytes()
+            self.assertLess(len(data), 1e6, name)
+            self.assertEqual(read_png(data)[:2], size, name)
 
 
 if __name__ == "__main__":

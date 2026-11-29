@@ -28,7 +28,7 @@ python3 robustness.py
 | `python3 bicycle.py` | `output/bicycle/`: AYNA's bicycle lanes and parking points beside the bus network | about 4 s |
 | `python3 instances.py` | `output/instances/`: Baku cut into five instances in the format of Mumford's benchmark networks ([instances.md](instances.md)) | about 12 minutes |
 | `python3 calibrate.py` | `output/calibration/`: the demand model's settings fitted to the counted boardings and cross-validated ([calibration.md](calibration.md)) | about 25 minutes |
-| `python3 animations/build.py` | `animations/*.gif`, the five animations in the README ([below](#redraw-the-animations)) | about 4 minutes |
+| `python3 animations/build.py` | `animations/*.gif` and `animations/bicycle.png`, the five maps in the README ([below](#redraw-the-animations)) | about 4 minutes |
 
 The committed `output/` folder was produced by exactly these three commands. Running
 them again gives byte-identical files: random sampling uses fixed seeds and every list
@@ -56,8 +56,11 @@ python3 animations/build.py                  # all five, about 4 minutes
 python3 animations/build.py --only riders    # one of buses, riders, redesign, travel-time and bicycle; repeatable
 ```
 
-The five GIFs in the README, each in the section it illustrates, are drawn from the committed data and results with
-the standard library, like everything else ([code.md](code.md#the-animations)). Run
+The five maps in the README, four animated and the bicycle map still, each in the section
+it illustrates, are drawn from the committed data and results with the standard library,
+like everything else ([code.md](code.md#the-animations)).
+`python3 animations/impact_charts.py` and `python3 animations/service_decisions.py` draw
+the README's four other pictures, in a few seconds. Run
 `redesign.py` first after any change to the data or the settings: `redesign.gif` replays
 the search and stops with a message if it keeps other changes than
 `output/redesign/changes.csv` lists.

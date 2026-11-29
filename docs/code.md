@@ -45,11 +45,12 @@ busnet/
   calibration.py      the trips' paths found once and spread again for any demand settings
 tests/                unit tests and a regression test (python3 -m unittest)
 animations/
-  build.py            the five Baku map animations, from the data, output/ and a rerun of the search
-  service_decisions.py    the two-hour departure comparison and Gənclik walking maps
-  impact_charts.py    the README fuel valuation and walking-access charts, from the published Baku tables
-  draw.py             anti-aliased lines, discs and polygons, a stroke font, and an animated-GIF writer
-  buses.gif, riders.gif, redesign.gif, travel-time.gif, bicycle.gif   written by build.py
+  build.py            the five Baku maps, four animated and one still, from the data, output/ and a rerun of the search
+  service_decisions.py    the two-hour departure comparison and Gənclik walking maps, as stills
+  impact_charts.py    the README fuel valuation and walking-access charts, from the published Baku tables, as stills
+  draw.py             anti-aliased lines, discs and polygons, a stroke font, and animated-GIF and PNG writers
+  buses.gif, riders.gif, redesign.gif, travel-time.gif, bicycle.png   written by build.py
+  departure-clock.png, ganjlik-walk.png, fuel-value.png, walking-access.png   written by the other two scripts
 data/                 every input, committed (see data.md), except the world pilot's, which are in a Hugging Face dataset
   ayna_scraper.py     the bus network from AYNA's map API -> ayna.db (run in a folder outside the repository)
   fetch_external.py   the public datasets -> data/external/
@@ -249,13 +250,15 @@ people covered), add it to `score()` and change the comparisons in `search()`.
 
 ## The animations
 
-`animations/build.py` draws the five Baku map animations. Run
-`python3 animations/impact_charts.py` to draw the fuel valuation and walking-access
-charts from `output/redesign/impact.csv` and `output/robustness/coverage_walk.csv`.
-Run `python3 animations/service_decisions.py` for two further figures.
-The departure clock uses the unrounded intervals in `output/redesign/routes.csv`
-and starts both alternatives at minute zero to illustrate even spacing.
-The Gənclik maps colour the same Kontur population sample points at each distance,
+`animations/build.py` draws the five Baku maps: four animations and the bicycle map, a
+still. Run `python3 animations/impact_charts.py` to draw the fuel valuation and
+walking-access charts from `output/redesign/impact.csv` and
+`output/robustness/coverage_walk.csv`, and `python3 animations/service_decisions.py` for
+two further figures; all four are still pictures, since each shows a comparison that
+reads best at once. The departure chart uses the unrounded intervals in
+`output/redesign/routes.csv`, starts both alternatives at minute zero to illustrate even
+spacing, and counts the departures from minute 0 up to, not including, minute 120.
+The Gənclik maps colour the same Kontur population sample points at 400 m,
 using AYNA's served stops and the walkable streets and paths from © OpenStreetMap
 contributors (ODbL). Percentages are population-weighted as in `station_access.py`.
 
@@ -277,9 +280,11 @@ pinned, gives every pixel its nearest palette colour, and stores each frame as t
 rectangle that changed since the one before, with the unchanged pixels transparent and
 the frame left in place for the next (disposal 1), coded with GIF's LZW (`lzw`). A frame
 identical to the one before only lengthens it, and the file loops for ever.
+`Canvas.write_png` saves a still as an 8-bit RGB PNG, every row unfiltered and the whole
+deflated with zlib, so every colour stays exact.
 
 The first four use the crop of the manuscript's figures (`paper/figures.py`), and
-`bicycle.gif` a closer crop of central Baku of the same size, around AYNA's bicycle lanes
+`bicycle.png` a closer crop of central Baku of the same size, around AYNA's bicycle lanes
 with a margin; all five use the measurements' flat projection, the repaired network and the
 population hexagons of the Kontur grid in four light steps from 100 people.
 
@@ -317,14 +322,14 @@ population hexagons of the Kontur grid in four light steps from 100 people.
   elapsed minutes. It draws one frame per minute from 0 to 120, holding each for 80 ms
   and the last for 3 s. Stops take the colour of their 15-minute band and have a white
   halo in the minute they are reached.
-- `bicycle.gif`: the lanes of September 2026 and of January 2025 come from
+- `bicycle.png`: the lanes of September 2026 and of January 2025 come from
   `busnet.bicycle.load_lanes`, the stops within 100 m of a lane from
   `busnet.bicycle.stops_near` and the parking points within 100 m of a stop from
   `graph.StopIndex`, so the counts are `bicycle.py`'s. A lane of September 2026 is new
   where it runs more than `NEW_LANE_M` (30 m) from every January 2025 lane, measured with
   `busnet.bicycle.along`; 13.2 km are. The crop is the lanes' box widened by 12% to the
-  other animations' size, with the text on the bay. Five frames, one per step, held 1.6
-  to 4 s.
+  animations' size, with the text on the bay. One still picture: the routes, the lanes
+  with the new ones in light green, the stops near a lane and the parking points.
 
 On one Python version a rebuild gives the same files byte for byte.
 
@@ -339,7 +344,7 @@ On one Python version a rebuild gives the same files byte for byte.
    without count as possible with the limit just above their time and not with it just
    below, in `metrics.evaluate_od`, the redesign's scoring and the calibration's paths.
    `tests/test_regression.py` regenerates
-   `output/` with `measure.py` into a temporary folder and compares every file with the
+   `output/` with `measure.py` and `station_access.py` into a temporary folder and compares every file with the
    committed one byte for byte, checks that every script writes its tables with
    `tables.write_csv`, and runs Riga's stop balancing twice into one folder, the second
    time removing nothing, to check that no table of the first run is left behind.
@@ -351,10 +356,11 @@ On one Python version a rebuild gives the same files byte for byte.
    the GTFS writer. `tests/test_bicycle.py` reads a small KMZ in the shape of AYNA's
    files, checks the line index against brute force and the measures on the made-up
    network, and regenerates `output/bicycle/` (about four seconds).
-   `tests/test_animations.py` decodes the GIF writer's output with a decoder of
+   `tests/test_animations.py` decodes the GIF and PNG writers' output with decoders of
    its own, checks the font and that the drawing helpers agree, checks the buses' times
-   against the feed's on the made-up network, and checks that each committed GIF has the
-   picture size and the number of frames its data gives. `tests/test_instances.py` checks
+   against the feed's on the made-up network, checks that each committed GIF has the
+   picture size and the number of frames its data gives, and that each committed still is a
+   whole PNG of its size. `tests/test_instances.py` checks
    the pieces that cut the Baku instances on made-up sequences and the made-up network,
    reads the committed `output/instances/` back as Mumford's files are read, and checks
    that today's routes keep the rules and score as `summary.json` says and that the
