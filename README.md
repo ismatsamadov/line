@@ -141,34 +141,26 @@ Line reads GTFS, the open file format in which transport agencies publish their 
 - **Open to inspection.** Planners, operators and the public can see every assumption, which makes the results easier to trust and to discuss.
 - **The right moment.** Baku is redesigning its bus network now. Its transport agency began launching a new network in January 2026.
 
-## Fund the first pilot
+## From research to a planning product
 
-Line is ready for its first test on real streets. Two things would make that happen:
+The next step is a corridor pilot with a bus operator or city team. It would validate Line against operational data, test one proposed change with the people who run and use the service, and measure the result before considering a wider rollout.
 
-1. **Funding**, from a grant or an investor, for a pilot with one bus operator, and to turn the research code into a planning tool that a city team can use without a programmer.
-2. **A bus operator or city** willing to share timetables, GPS data, passenger counts and fuel records for one corridor, a group of routes along one main road.
-
-The pilot would run in three steps.
+The pilot would run in three steps:
 
 1. **Agree on the starting point.** Check the model against the operator’s own timetables, GPS data, passenger counts and fuel bills on one corridor. Agree with planners and riders’ groups which stops must stay and the least service each route must keep.
 2. **Test one change on the street.** Review a proposed change with dispatchers and drivers and walk the streets it affects. Before anything changes, agree on the dates to measure and a similar corridor to compare with.
 3. **Measure the result.** Compare waiting times, trip times, crowding, walking distances, kilometres and fuel spent against the comparison corridor, then subtract the costs. That record decides whether to expand.
 
-Funding would also fill the gaps listed above by adding the metro, crowding on buses and real walking routes to every modelled trip.
+The pilot would also extend the model with metro transfers, bus crowding and walking routes along real streets. Its findings would guide the next product version.
 
-The proposed business model is a paid study of one corridor, then a yearly planning licence if the operator keeps using it. The pilot would test prices. Noncommercial use of Line stays free with credit, and commercial use needs the author’s written permission ([Licensing](#licensing)).
+The proposed business model is a paid corridor study, followed by an annual planning licence for operators that continue using Line. The pilot would validate the workflow and pricing. Noncommercial use of Line stays free with credit, and commercial use needs the author’s written permission ([Licensing](#licensing)).
 
-**Contact Ismat Samadov** at [ismetsemedov@gmail.com](mailto:ismetsemedov@gmail.com) or [open an issue](https://github.com/ismatsamadov/line/issues).
+## Research and product evidence
 
-## Who is behind Line
-
-Line is the work of **Ismat Samadov**, an independent researcher in Baku. So far it has produced:
-
-- **A research paper**, posted as a [preprint](https://doi.org/10.31224/8632) and submitted to the journal *Public Transport*.
-- **Open code, data and results**, archived on [Zenodo](https://doi.org/10.5281/zenodo.23604370), with the Baku map data on [Kaggle](https://doi.org/10.34740/KAGGLE/DSV/21173689) and the 26-city files on [Hugging Face](https://huggingface.co/datasets/ismatsamadov/route-efficiency-cities).
+- **Research paper**, posted as a [preprint](https://doi.org/10.31224/8632) and submitted to the journal *Public Transport*.
+- **Open code, data and results**, archived on [Zenodo](https://doi.org/10.5281/zenodo.23604370), with the Baku map data on [Kaggle](https://doi.org/10.34740/KAGGLE/DSV/21173689).
 - **Azerbaijan’s first bus feed in the Mobility Database** ([mdb-3629](https://mobilitydatabase.org/feeds/gtfs/mdb-3629)), the world catalogue of open transit data.
-- **A free route planner** for Baku riders, built on the same repaired map ([birjob.com](https://www.birjob.com/aletler/avtobus-marsrutu), in Azerbaijani).
-- **Two articles** for a general audience: [What Baku’s own open data says about its bus routes](https://ismatsamadov.medium.com/what-bakus-own-open-data-says-about-its-bus-routes-5484f90fa205) ([BirJob](https://www.birjob.com/blog/baku-bus-routes-efficiency-open-data)) and [The bus networks of 26 cities from their open timetables](https://ismatsamadov.medium.com/i-measured-the-bus-networks-of-26-cities-from-their-open-timetables-aae0aabf710a) ([BirJob](https://www.birjob.com/blog/bus-networks-26-cities-open-timetables)).
+- **A free route planner** for Baku riders, built on the same repaired map ([BirJob](https://www.birjob.com/aletler/avtobus-marsrutu), in Azerbaijani).
 
 ## Read the research
 
